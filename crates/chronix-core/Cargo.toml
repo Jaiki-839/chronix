@@ -1,0 +1,13 @@
+[package]
+name = "chronix-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Core application state, widget registry, lifecycle, and event contracts for Chronix."
+
+[dependencies]
+chronix-config.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+tracing.workspace = true
