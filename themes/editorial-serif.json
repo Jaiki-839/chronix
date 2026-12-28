@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "editorial-serif",
+  "name": "Editorial Serif",
+  "author": "Chronix Contributors",
+  "version": "0.1.0",
+  "description": "Warm magazine-inspired serif clock designed for calm wallpapers.",
+  "appearance": {
+    "typographyStyle": "editorial",
+    "fontFamily": "SF Pro Display",
+    "fontSize": 96,
+    "dateFontSize": 17,
+    "fontWeight": "light",
+    "textColor": "#FEF3C7",
+    "secondaryColor": "#E7D5B8",
+    "accentColor": "#FBBF24",
+    "opacity": 0.95,
+    "backgroundColor": "#0F0D0B",
+    "backgroundOpacity": 0.0,
+    "borderColor": "#FFFFFF",
+    "borderWidth": 0.0,
+    "cornerRadius": 18,
+    "alignment": "leading",
+    "padding": 20,
+    "letterSpacing": -2.0,
+    "lineSpacing": 4,
+    "shadowEnabled": true,
+    "shadowOpacity": 0.45,
+    "shadowRadius": 16,
+    "blurEnabled": false,
+    "blurMaterial": "none"
+  }
+}

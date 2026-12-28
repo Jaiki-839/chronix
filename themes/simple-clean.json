@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "simple-clean",
+  "name": "Simple Clean",
+  "author": "Chronix Contributors",
+  "version": "0.1.0",
+  "description": "Bold tracked weekday over a coral accent bar with monospaced date and time.",
+  "appearance": {
+    "typographyStyle": "minimal",
+    "fontFamily": "SF Pro Display",
+    "fontSize": 76,
+    "dateFontSize": 15,
+    "fontWeight": "bold",
+    "textColor": "#FFFFFF",
+    "secondaryColor": "#CBD5E1",
+    "accentColor": "#F87171",
+    "opacity": 0.96,
+    "backgroundColor": "#090B10",
+    "backgroundOpacity": 0.0,
+    "borderColor": "#FFFFFF",
+    "borderWidth": 0.0,
+    "cornerRadius": 16,
+    "alignment": "leading",
+    "padding": 20,
+    "letterSpacing": 1.0,
+    "lineSpacing": 8,
+    "shadowEnabled": true,
+    "shadowOpacity": 0.4,
+    "shadowRadius": 12,
+    "blurEnabled": false,
+    "blurMaterial": "none"
+  }
+}

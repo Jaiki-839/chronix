@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "mond-classic",
+  "name": "Mond Classic",
+  "author": "Chronix Contributors",
+  "version": "0.1.0",
+  "description": "Iconic Rainmeter-inspired geometric weekday display with uppercase date and dashed time.",
+  "appearance": {
+    "typographyStyle": "minimal",
+    "fontFamily": "SF Pro Display",
+    "fontSize": 88,
+    "dateFontSize": 16,
+    "fontWeight": "light",
+    "textColor": "#FFFFFF",
+    "secondaryColor": "#E2E8F0",
+    "accentColor": "#7DD3FC",
+    "opacity": 0.96,
+    "backgroundColor": "#0E1117",
+    "backgroundOpacity": 0.0,
+    "borderColor": "#FFFFFF",
+    "borderWidth": 0.0,
+    "cornerRadius": 20,
+    "alignment": "center",
+    "padding": 20,
+    "letterSpacing": 1.5,
+    "lineSpacing": 8,
+    "shadowEnabled": true,
+    "shadowOpacity": 0.45,
+    "shadowRadius": 12,
+    "blurEnabled": false,
+    "blurMaterial": "none"
+  }
+}

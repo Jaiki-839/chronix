@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "elegance-stack",
+  "name": "Elegance Stack",
+  "author": "Chronix Contributors",
+  "version": "0.1.0",
+  "description": "Horizontal clock with vertical accent hairline beside stacked weekday and date.",
+  "appearance": {
+    "typographyStyle": "minimal",
+    "fontFamily": "SF Pro Display",
+    "fontSize": 80,
+    "dateFontSize": 16,
+    "fontWeight": "ultralight",
+    "textColor": "#F8FAFC",
+    "secondaryColor": "#A9B2C3",
+    "accentColor": "#7DD3FC",
+    "opacity": 0.98,
+    "backgroundColor": "#0B1120",
+    "backgroundOpacity": 0.2,
+    "borderColor": "#FFFFFF",
+    "borderWidth": 1.0,
+    "cornerRadius": 18,
+    "alignment": "leading",
+    "padding": 22,
+    "letterSpacing": -2.0,
+    "lineSpacing": 6,
+    "shadowEnabled": true,
+    "shadowOpacity": 0.35,
+    "shadowRadius": 12,
+    "blurEnabled": true,
+    "blurMaterial": "hud_window"
+  }
+}

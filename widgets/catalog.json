@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "note": "Official Phase 3 widget roadmap. Each widget will use real macOS APIs — never fake statistics.",
+  "widgets": [
+    { "kind": "clock", "phase": 1, "status": "implemented", "dataSource": "Foundation Date / Calendar / TimeZone" },
+    { "kind": "date", "phase": 3, "status": "planned", "dataSource": "Foundation DateFormatter" },
+    { "kind": "calendar", "phase": 3, "status": "planned", "dataSource": "Foundation Calendar" },
+    { "kind": "weather", "phase": 3, "status": "planned", "dataSource": "HTTPS API with graceful offline state" },
+    { "kind": "cpu", "phase": 3, "status": "planned", "dataSource": "Mach host_processor_info" },
+    { "kind": "ram", "phase": 3, "status": "planned", "dataSource": "Mach host_statistics64 (vm_statistics64)" },
+    { "kind": "storage", "phase": 3, "status": "planned", "dataSource": "URLResourceValues volumeAvailableCapacity" },
+    { "kind": "battery", "phase": 3, "status": "planned", "dataSource": "IOKit.ps IOPSCopyPowerSourcesInfo" },
+    { "kind": "network", "phase": 3, "status": "planned", "dataSource": "BSD getifaddrs byte delta" },
+    { "kind": "countdown", "phase": 3, "status": "planned", "dataSource": "Wall-clock aligned target date" },
+    { "kind": "custom_text", "phase": 3, "status": "planned", "dataSource": "Local declarative configuration" }
+  ]
+}

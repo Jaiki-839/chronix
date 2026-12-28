@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "anurati-horizon",
+  "name": "Anurati Horizon",
+  "author": "Chronix Contributors",
+  "version": "0.1.0",
+  "description": "Futuristic broken-stroke stencil weekday with wide-tracked date and cyan time readout.",
+  "appearance": {
+    "typographyStyle": "minimal",
+    "fontFamily": "SF Pro Display",
+    "fontSize": 84,
+    "dateFontSize": 14,
+    "fontWeight": "thin",
+    "textColor": "#F8FAFC",
+    "secondaryColor": "#CBD5E1",
+    "accentColor": "#38BDF8",
+    "opacity": 0.95,
+    "backgroundColor": "#090B10",
+    "backgroundOpacity": 0.0,
+    "borderColor": "#FFFFFF",
+    "borderWidth": 0.0,
+    "cornerRadius": 20,
+    "alignment": "center",
+    "padding": 22,
+    "letterSpacing": 2.5,
+    "lineSpacing": 10,
+    "shadowEnabled": true,
+    "shadowOpacity": 0.42,
+    "shadowRadius": 14,
+    "blurEnabled": false,
+    "blurMaterial": "none"
+  }
+}

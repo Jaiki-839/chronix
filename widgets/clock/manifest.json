@@ -1,0 +1,19 @@
+{
+  "formatVersion": 1,
+  "id": "dev.chronix.clock",
+  "name": "Chronix Clock",
+  "version": "0.1.0",
+  "author": "Chronix Contributors",
+  "license": "MIT",
+  "description": "Official native desktop digital, analog, and hybrid clock widget with wall-clock aligned scheduling.",
+  "chronixVersion": ">=0.1.0, <1.0.0",
+  "kind": "widget",
+  "permissions": ["system_time"],
+  "updateCadence": {
+    "mode": "wall_clock_aligned",
+    "include_seconds": false
+  },
+  "entrypoint": "widget.json",
+  "assets": [],
+  "tags": ["official", "clock", "time", "phase-1"]
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "kind": "clock",
+  "defaultWidth": 440,
+  "defaultHeight": 196,
+  "capabilities": {
+    "modes": ["digital", "analog", "hybrid"],
+    "formats": ["12h", "24h"],
+    "supportsSeconds": true,
+    "supportsTimezones": true,
+    "supportsBlur": true,
+    "supportsClickThrough": true,
+    "supportsFloating": true
+  }
+}

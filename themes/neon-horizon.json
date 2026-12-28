@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "neon-horizon",
+  "name": "Neon Horizon",
+  "author": "Chronix Contributors",
+  "version": "0.1.0",
+  "description": "Monospaced display time with subtle glowing cyan bar and uppercase day/date.",
+  "appearance": {
+    "typographyStyle": "technical",
+    "fontFamily": "SF Mono",
+    "fontSize": 78,
+    "dateFontSize": 14,
+    "fontWeight": "semibold",
+    "textColor": "#F0F9FF",
+    "secondaryColor": "#BAE6FD",
+    "accentColor": "#38BDF8",
+    "opacity": 0.98,
+    "backgroundColor": "#060B14",
+    "backgroundOpacity": 0.34,
+    "borderColor": "#38BDF8",
+    "borderWidth": 1.0,
+    "cornerRadius": 16,
+    "alignment": "center",
+    "padding": 22,
+    "letterSpacing": 1.0,
+    "lineSpacing": 8,
+    "shadowEnabled": true,
+    "shadowOpacity": 0.5,
+    "shadowRadius": 16,
+    "blurEnabled": true,
+    "blurMaterial": "under_window"
+  }
+}

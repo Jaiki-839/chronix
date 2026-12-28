@@ -1,0 +1,19 @@
+{
+  "formatVersion": 1,
+  "id": "com.example.tokyo-desk-clock",
+  "name": "Tokyo Desk Clock",
+  "version": "0.1.0",
+  "author": "Community Example",
+  "license": "MIT",
+  "description": "Declarative .chronix example configured for Asia/Tokyo with Liquid Frost styling.",
+  "chronixVersion": ">=0.1.0, <1.0.0",
+  "kind": "widget",
+  "permissions": ["system_time"],
+  "updateCadence": {
+    "mode": "wall_clock_aligned",
+    "include_seconds": false
+  },
+  "entrypoint": "widget.json",
+  "assets": [],
+  "tags": ["example", "clock", "timezone", "tokyo"]
+}

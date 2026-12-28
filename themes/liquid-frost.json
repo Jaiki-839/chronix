@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "liquid-frost",
+  "name": "Liquid Frost",
+  "author": "Chronix Contributors",
+  "version": "0.1.0",
+  "description": "Subtle frosted macOS NSVisualEffectView surface with hairline border.",
+  "appearance": {
+    "typographyStyle": "minimal",
+    "fontFamily": "SF Pro Display",
+    "fontSize": 76,
+    "dateFontSize": 16,
+    "fontWeight": "regular",
+    "textColor": "#F8FAFC",
+    "secondaryColor": "#CBD5E1",
+    "accentColor": "#A5F3FC",
+    "opacity": 0.98,
+    "backgroundColor": "#111827",
+    "backgroundOpacity": 0.24,
+    "borderColor": "#FFFFFF",
+    "borderWidth": 1.0,
+    "cornerRadius": 24,
+    "alignment": "center",
+    "padding": 24,
+    "letterSpacing": -1.0,
+    "lineSpacing": 8,
+    "shadowEnabled": true,
+    "shadowOpacity": 0.35,
+    "shadowRadius": 12,
+    "blurEnabled": true,
+    "blurMaterial": "hud_window"
+  }
+}

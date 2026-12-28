@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "obsidian-glass",
+  "name": "Obsidian Glass",
+  "author": "Chronix Contributors",
+  "version": "0.1.0",
+  "description": "Minimal floating white typography with restrained cyan accent and deep soft shadow.",
+  "appearance": {
+    "typographyStyle": "minimal",
+    "fontFamily": "SF Pro Display",
+    "fontSize": 88,
+    "dateFontSize": 18,
+    "fontWeight": "light",
+    "textColor": "#F5F7FA",
+    "secondaryColor": "#A9B2C3",
+    "accentColor": "#7DD3FC",
+    "opacity": 0.96,
+    "backgroundColor": "#0E1117",
+    "backgroundOpacity": 0.0,
+    "borderColor": "#FFFFFF",
+    "borderWidth": 0.0,
+    "cornerRadius": 22,
+    "alignment": "leading",
+    "padding": 20,
+    "letterSpacing": -1.5,
+    "lineSpacing": 6,
+    "shadowEnabled": true,
+    "shadowOpacity": 0.42,
+    "shadowRadius": 14,
+    "blurEnabled": false,
+    "blurMaterial": "hud_window"
+  }
+}
