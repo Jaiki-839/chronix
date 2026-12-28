@@ -1,0 +1,13 @@
+[package]
+name = "chronix-package"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Versioned .chronix package manifest, compatibility checker, and permission validator."
+
+[dependencies]
+chronix-sdk.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+semver.workspace = true
+thiserror.workspace = true
