@@ -1,0 +1,11 @@
+[package]
+name = "chronix-sdk"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Public developer SDK contracts for building declarative Chronix widgets and themes."
+
+[dependencies]
+chronix-config.workspace = true
+serde.workspace = true
+semver.workspace = true
