@@ -1,0 +1,18 @@
+{
+  "name": "chronix",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Your desktop. Your rules. Open-source macOS desktop customization and widget platform.",
+  "license": "MIT",
+  "workspaces": [
+    "apps/studio"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace apps/studio",
+    "build": "npm run build --workspace apps/studio",
+    "typecheck": "npm run typecheck --workspace apps/studio",
+    "tauri:dev": "cd apps/desktop && cargo tauri dev",
+    "tauri:build": "cd apps/desktop && cargo tauri build",
+    "native:build": "bash scripts/build-phase1-app.sh"
+  }
+}
