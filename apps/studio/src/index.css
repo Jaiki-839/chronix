@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --bg-app: #0b0c0e;
+    --bg-sidebar: #101216;
+    --bg-surface: #15181d;
+    --bg-elevated: #1c2027;
+    --line-subtle: rgba(255, 255, 255, 0.065);
+    --line-strong: rgba(255, 255, 255, 0.12);
+    --text-primary: #f5f5f7;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+    --accent: #38bdf8;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+    background: var(--bg-app);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Subtle macOS-style scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+}
+
+.panel-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--line-subtle);
+  border-radius: 12px;
+}
+
+.hairline-b {
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.hairline-t {
+  border-top: 1px solid var(--line-subtle);
+}
+
+.hairline-r {
+  border-right: 1px solid var(--line-subtle);
+}
+
+.hairline-l {
+  border-left: 1px solid var(--line-subtle);
+}
+
+.tauri-drag-region {
+  -webkit-app-region: drag;
+}
+
+.studio-select {
+  appearance: none;
+  border-radius: 7px;
+  border: 1px solid var(--line-strong);
+  background: #0e1014 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 9px center;
+  padding: 5px 28px 5px 10px;
+  font-size: 12px;
+  color: #f4f4f5;
+  outline: none;
+  transition: border-color 120ms ease;
+}
+
+.studio-select:focus {
+  border-color: var(--accent);
+}
+
+.studio-input {
+  border-radius: 7px;
+  border: 1px solid var(--line-strong);
+  background: #0e1014;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: #f4f4f5;
+  outline: none;
+  transition: border-color 120ms ease;
+}
+
+.studio-input:focus {
+  border-color: var(--accent);
+}
+
+/* Native-feeling thin range slider */
+input[type="range"].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  outline: none;
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f5f5f7;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+/* Famous GPU-composited widget animations matching native Core Animation */
+@keyframes chronix-float {
+  0%, 100% { transform: translateY(-6px); }
+  50% { transform: translateY(6px); }
+}
+
+@keyframes chronix-breathe {
+  0%, 100% { transform: scale(0.98); opacity: 0.84; }
+  50% { transform: scale(1.022); opacity: 1; }
+}
+
+@keyframes chronix-pulse-glow {
+  0%, 100% { box-shadow: 0 0 8px rgba(125, 211, 252, 0.2); }
+  50% { box-shadow: 0 0 28px rgba(125, 211, 252, 0.72); }
+}
+
+@keyframes chronix-sway {
+  0%, 100% { transform: translateX(-8px); }
+  50% { transform: translateX(8px); }
+}
+
+@keyframes chronix-tilt-drift {
+  0%, 100% { transform: perspective(900px) rotateX(-5deg) rotateY(-6deg); }
+  25% { transform: perspective(900px) rotateX(5deg) rotateY(0deg); }
+  50% { transform: perspective(900px) rotateX(-5deg) rotateY(6deg); }
+  75% { transform: perspective(900px) rotateX(5deg) rotateY(-6deg); }
+}
+
+@keyframes chronix-spring-fade {
+  0% { transform: scale(0.88); opacity: 0; }
+  70% { transform: scale(1.03); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes chronix-shimmer-sweep {
+  0% { transform: translateX(-140%) skewX(-18deg); }
+  100% { transform: translateX(240%) skewX(-18deg); }
+}
+
+.chronix-anim-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  animation: chronix-shimmer-sweep var(--chronix-dur, 2.8s) ease-in-out infinite;
+}
