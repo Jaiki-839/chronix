@@ -1,0 +1,18 @@
+[package]
+name = "chronix-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Widget scheduling, layout coordination, and native macOS FFI bridge for Chronix."
+
+[features]
+default = []
+native-macos = []
+
+[dependencies]
+chronix-config.workspace = true
+chronix-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
