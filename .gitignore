@@ -1,0 +1,23 @@
+# Build artifacts
+/target
+/dist
+/.build
+native/macos/.build
+apps/studio/dist
+apps/desktop/src-tauri/target
+apps/desktop/src-tauri/gen
+
+# Node
+node_modules
+npm-debug.log*
+.DS_Store
+
+# IDE & macOS
+*.xcodeproj
+*.xcworkspace
+*.xcuserstate
+DerivedData/
+.vscode/
+.idea/
+*.swp
+*~
