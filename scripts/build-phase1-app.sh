@@ -37,6 +37,9 @@ rm -rf "$APP_BUNDLE"
 mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
 cp "$BIN_PATH" "$APP_BUNDLE/Contents/MacOS/Chronix"
 chmod +x "$APP_BUNDLE/Contents/MacOS/Chronix"
+if [[ -f "$ROOT_DIR/apps/desktop/src-tauri/icons/icon.icns" ]]; then
+  cp "$ROOT_DIR/apps/desktop/src-tauri/icons/icon.icns" "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
+fi
 
 cat > "$APP_BUNDLE/Contents/Info.plist" << 'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -47,6 +50,8 @@ cat > "$APP_BUNDLE/Contents/Info.plist" << 'EOF'
   <string>en</string>
   <key>CFBundleExecutable</key>
   <string>Chronix</string>
+  <key>CFBundleIconFile</key>
+  <string>AppIcon</string>
   <key>CFBundleIdentifier</key>
   <string>dev.chronix.desktop</string>
   <key>CFBundleInfoDictionaryVersion</key>
