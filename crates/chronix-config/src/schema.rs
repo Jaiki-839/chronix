@@ -10,6 +10,8 @@ pub struct ChronixConfig {
     pub launch_at_login: bool,
     pub show_menu_bar_icon: bool,
     pub widgets: Vec<WidgetInstance>,
+    #[serde(default)]
+    pub wallpaper: WallpaperSettings,
 }
 
 impl Default for ChronixConfig {
@@ -20,6 +22,130 @@ impl Default for ChronixConfig {
             launch_at_login: false,
             show_menu_bar_icon: true,
             widgets: vec![WidgetInstance::default_clock("clock-primary")],
+            wallpaper: WallpaperSettings::default(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum WallpaperMediaType {
+    #[default]
+    Video,
+    Image,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum WallpaperFitMode {
+    #[default]
+    Fill,
+    Fit,
+    Stretch,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum WallpaperAutoChange {
+    #[default]
+    Off,
+    Shuffle,
+    DayNight,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum WallpaperEffect {
+    #[default]
+    None,
+    Snow,
+    Rain,
+    Sakura,
+    Fireflies,
+    Stars,
+    Aurora,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WallpaperItem {
+    pub id: String,
+    pub title: String,
+    pub file_path: String,
+    #[serde(default)]
+    pub thumbnail_path: Option<String>,
+    pub media_type: WallpaperMediaType,
+    pub width: u32,
+    pub height: u32,
+    pub file_size_bytes: u64,
+    pub duration_seconds: f64,
+    #[serde(default)]
+    pub added_at_epoch: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WallpaperSettings {
+    pub enabled: bool,
+    pub paused: bool,
+    #[serde(default)]
+    pub active_id: Option<String>,
+    #[serde(default)]
+    pub items: Vec<WallpaperItem>,
+    #[serde(default)]
+    pub auto_change: WallpaperAutoChange,
+    #[serde(default = "default_true")]
+    pub muted: bool,
+    #[serde(default = "default_one")]
+    pub playback_speed: f64,
+    #[serde(default)]
+    pub fit_mode: WallpaperFitMode,
+    #[serde(default = "default_true")]
+    pub pause_when_covered: bool,
+    #[serde(default = "default_true")]
+    pub pause_on_low_battery: bool,
+    #[serde(default = "default_true")]
+    pub pause_in_low_power_mode: bool,
+    #[serde(default = "default_true")]
+    pub sync_lock_screen_still: bool,
+    #[serde(default)]
+    pub effect: WallpaperEffect,
+    #[serde(default = "default_half")]
+    pub effect_intensity: f64,
+    #[serde(default)]
+    pub parallax_3d: bool,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+fn default_one() -> f64 {
+    1.0
+}
+
+fn default_half() -> f64 {
+    0.55
+}
+
+impl Default for WallpaperSettings {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            paused: false,
+            active_id: None,
+            items: Vec::new(),
+            auto_change: WallpaperAutoChange::Off,
+            muted: true,
+            playback_speed: 1.0,
+            fit_mode: WallpaperFitMode::Fill,
+            pause_when_covered: true,
+            pause_on_low_battery: true,
+            pause_in_low_power_mode: true,
+            sync_lock_screen_still: true,
+            effect: WallpaperEffect::None,
+            effect_intensity: 0.55,
+            parallax_3d: false,
         }
     }
 }
