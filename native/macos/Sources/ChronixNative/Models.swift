@@ -11,19 +11,185 @@ public struct ChronixConfig: Codable, Equatable {
     public var launchAtLogin: Bool
     public var showMenuBarIcon: Bool
     public var widgets: [WidgetInstance]
+    public var wallpaper: WallpaperSettings
 
     public init(
         schemaVersion: Int = chronixConfigSchemaVersion,
         activeThemeId: String = "obsidian-glass",
         launchAtLogin: Bool = false,
         showMenuBarIcon: Bool = true,
-        widgets: [WidgetInstance] = [WidgetInstance.defaultClock()]
+        widgets: [WidgetInstance] = [WidgetInstance.defaultClock()],
+        wallpaper: WallpaperSettings = WallpaperSettings()
     ) {
         self.schemaVersion = schemaVersion
         self.activeThemeId = activeThemeId
         self.launchAtLogin = launchAtLogin
         self.showMenuBarIcon = showMenuBarIcon
         self.widgets = widgets
+        self.wallpaper = wallpaper
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case schemaVersion, activeThemeId, launchAtLogin, showMenuBarIcon, widgets, wallpaper
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        schemaVersion = try c.decode(Int.self, forKey: .schemaVersion)
+        activeThemeId = try c.decode(String.self, forKey: .activeThemeId)
+        launchAtLogin = try c.decode(Bool.self, forKey: .launchAtLogin)
+        showMenuBarIcon = try c.decode(Bool.self, forKey: .showMenuBarIcon)
+        widgets = try c.decode([WidgetInstance].self, forKey: .widgets)
+        wallpaper = try c.decodeIfPresent(WallpaperSettings.self, forKey: .wallpaper) ?? WallpaperSettings()
+    }
+}
+
+// MARK: - Live Wallpaper Settings
+
+public enum WallpaperMediaType: String, Codable, CaseIterable {
+    case video
+    case image
+}
+
+public enum WallpaperFitMode: String, Codable, CaseIterable {
+    case fill
+    case fit
+    case stretch
+}
+
+public enum WallpaperAutoChange: String, Codable, CaseIterable {
+    case off
+    case shuffle
+    case dayNight = "day_night"
+}
+
+public enum WallpaperEffect: String, Codable, CaseIterable {
+    case none
+    case snow
+    case rain
+    case sakura
+    case fireflies
+    case stars
+    case aurora
+
+    public var displayName: String {
+        switch self {
+        case .none: return "None"
+        case .snow: return "Let It Snow"
+        case .rain: return "Midnight Rain"
+        case .sakura: return "Sakura Petals"
+        case .fireflies: return "Fireflies"
+        case .stars: return "Starfield"
+        case .aurora: return "Aurora Veil"
+        }
+    }
+}
+
+public struct WallpaperItem: Codable, Equatable, Identifiable {
+    public var id: String
+    public var title: String
+    public var filePath: String
+    public var thumbnailPath: String?
+    public var mediaType: WallpaperMediaType
+    public var width: Int
+    public var height: Int
+    public var fileSizeBytes: UInt64
+    public var durationSeconds: Double
+    public var addedAtEpoch: Double
+
+    public init(
+        id: String,
+        title: String,
+        filePath: String,
+        thumbnailPath: String? = nil,
+        mediaType: WallpaperMediaType,
+        width: Int = 0,
+        height: Int = 0,
+        fileSizeBytes: UInt64 = 0,
+        durationSeconds: Double = 0,
+        addedAtEpoch: Double = Date().timeIntervalSince1970
+    ) {
+        self.id = id
+        self.title = title
+        self.filePath = filePath
+        self.thumbnailPath = thumbnailPath
+        self.mediaType = mediaType
+        self.width = width
+        self.height = height
+        self.fileSizeBytes = fileSizeBytes
+        self.durationSeconds = durationSeconds
+        self.addedAtEpoch = addedAtEpoch
+    }
+}
+
+public struct WallpaperSettings: Codable, Equatable {
+    public var enabled: Bool
+    public var paused: Bool
+    public var activeId: String?
+    public var items: [WallpaperItem]
+    public var autoChange: WallpaperAutoChange
+    public var muted: Bool
+    public var playbackSpeed: Double
+    public var fitMode: WallpaperFitMode
+    public var pauseWhenCovered: Bool
+    public var pauseOnLowBattery: Bool
+    public var pauseInLowPowerMode: Bool
+    public var syncLockScreenStill: Bool
+    public var effect: WallpaperEffect
+    public var effectIntensity: Double
+    public var parallax3d: Bool
+
+    public init(
+        enabled: Bool = false,
+        paused: Bool = false,
+        activeId: String? = nil,
+        items: [WallpaperItem] = [],
+        autoChange: WallpaperAutoChange = .off,
+        muted: Bool = true,
+        playbackSpeed: Double = 1.0,
+        fitMode: WallpaperFitMode = .fill,
+        pauseWhenCovered: Bool = true,
+        pauseOnLowBattery: Bool = true,
+        pauseInLowPowerMode: Bool = true,
+        syncLockScreenStill: Bool = true,
+        effect: WallpaperEffect = .none,
+        effectIntensity: Double = 0.55,
+        parallax3d: Bool = false
+    ) {
+        self.enabled = enabled
+        self.paused = paused
+        self.activeId = activeId
+        self.items = items
+        self.autoChange = autoChange
+        self.muted = muted
+        self.playbackSpeed = playbackSpeed
+        self.fitMode = fitMode
+        self.pauseWhenCovered = pauseWhenCovered
+        self.pauseOnLowBattery = pauseOnLowBattery
+        self.pauseInLowPowerMode = pauseInLowPowerMode
+        self.syncLockScreenStill = syncLockScreenStill
+        self.effect = effect
+        self.effectIntensity = effectIntensity
+        self.parallax3d = parallax3d
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? false
+        paused = try c.decodeIfPresent(Bool.self, forKey: .paused) ?? false
+        activeId = try c.decodeIfPresent(String.self, forKey: .activeId)
+        items = try c.decodeIfPresent([WallpaperItem].self, forKey: .items) ?? []
+        autoChange = try c.decodeIfPresent(WallpaperAutoChange.self, forKey: .autoChange) ?? .off
+        muted = try c.decodeIfPresent(Bool.self, forKey: .muted) ?? true
+        playbackSpeed = try c.decodeIfPresent(Double.self, forKey: .playbackSpeed) ?? 1.0
+        fitMode = try c.decodeIfPresent(WallpaperFitMode.self, forKey: .fitMode) ?? .fill
+        pauseWhenCovered = try c.decodeIfPresent(Bool.self, forKey: .pauseWhenCovered) ?? true
+        pauseOnLowBattery = try c.decodeIfPresent(Bool.self, forKey: .pauseOnLowBattery) ?? true
+        pauseInLowPowerMode = try c.decodeIfPresent(Bool.self, forKey: .pauseInLowPowerMode) ?? true
+        syncLockScreenStill = try c.decodeIfPresent(Bool.self, forKey: .syncLockScreenStill) ?? true
+        effect = try c.decodeIfPresent(WallpaperEffect.self, forKey: .effect) ?? .none
+        effectIntensity = try c.decodeIfPresent(Double.self, forKey: .effectIntensity) ?? 0.55
+        parallax3d = try c.decodeIfPresent(Bool.self, forKey: .parallax3d) ?? false
     }
 }
 
