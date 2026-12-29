@@ -84,6 +84,8 @@ npm run tauri:dev
 
 ## Documentation
 
+- [Quick Setup Guide (v0.1.0 DMG Install)](docs/quick-setup-guide.md)
+- [Release Notes (v0.1.0)](docs/release-notes-v0.1.0.md)
 - [Architecture Overview](docs/architecture.md)
 - [Swift ↔ Rust Bridge Specification](docs/swift-rust-bridge.md)
 - [Chronix SDK & `.chronix` Package Format](docs/sdk-and-packages.md)
