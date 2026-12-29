@@ -2,15 +2,20 @@ import AppKit
 import ChronixNative
 import Foundation
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let configStore = ConfigStore()
     private let engine = NativeEngine.shared
     private var config = ChronixConfig()
     private var statusItem: NSStatusItem?
+    private var statusMenu: NSMenu?
+    private var statsMenuItem: NSMenuItem?
+    private var statsTimer: Timer?
     private var inspectorController: QuickInspectorWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         loadInitialConfig()
+        WallpaperEngine.shared.start()
+        WallpaperEngine.shared.apply(settings: config.wallpaper)
         engine.start { [weak self] event in
             self?.handleNativeEvent(event)
         }
@@ -21,7 +26,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         configStore.stopWatching()
+        WallpaperEngine.shared.shutdown()
         engine.shutdown()
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        ensureMenuBarIconVisible()
+        if !flag {
+            openInspector()
+        }
+        return true
+    }
+
+    private func ensureMenuBarIconVisible() {
+        if let existing = statusItem {
+            existing.isVisible = true
+            rebuildMenu()
+        } else {
+            setupMenuBar()
+        }
     }
 
     private func loadInitialConfig() {
@@ -41,6 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         configStore.startWatching { [weak self] updated in
             guard let self = self else { return }
             self.config = updated
+            WallpaperEngine.shared.apply(settings: updated.wallpaper)
             self.engine.sync(widgets: updated.widgets)
             self.inspectorController?.reload(config: updated)
             self.rebuildMenu()
@@ -67,6 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func updateConfig(_ mutate: (inout ChronixConfig) -> Void) {
         mutate(&config)
+        WallpaperEngine.shared.apply(settings: config.wallpaper)
         engine.sync(widgets: config.widgets)
         saveConfigQuietly()
         rebuildMenu()
@@ -83,11 +108,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Menu Bar
 
     private func setupMenuBar() {
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        if let existing = statusItem {
+            NSStatusBar.system.removeStatusItem(existing)
+            statusItem = nil
+        }
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        item.autosaveName = "dev.chronix.menubar.visible.v2"
+        item.isVisible = true
         if let button = item.button {
-            if let image = NSImage(systemSymbolName: "clock.badge.checkmark", accessibilityDescription: "Chronix") {
+            if let image = NSImage(systemSymbolName: "clock.fill", accessibilityDescription: "Chronix") {
                 image.isTemplate = true
                 button.image = image
+                button.imagePosition = .imageOnly
             } else {
                 button.title = "◷"
             }
@@ -95,13 +127,67 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         statusItem = item
         rebuildMenu()
+        NSLog("[Chronix] Status item created: isVisible=%@ frame=%@", item.isVisible ? "true" : "false", NSStringFromRect(item.button?.window?.frame ?? .zero))
     }
 
     private func rebuildMenu() {
         let menu = NSMenu()
-        let titleItem = NSMenuItem(title: "Chronix · Phase 1", action: nil, keyEquivalent: "")
+        menu.delegate = self
+        let titleItem = NSMenuItem(title: "Chronix · v0.1.0", action: nil, keyEquivalent: "")
         titleItem.isEnabled = false
         menu.addItem(titleItem)
+
+        // Wallpaper Quick Controls (Wallsflow-style)
+        if !config.wallpaper.items.isEmpty {
+            menu.addItem(.separator())
+            let wpHeader = NSMenuItem(
+                title: config.wallpaper.enabled
+                    ? (WallpaperEngine.shared.currentPauseReason().map { "Wallpaper · Paused (\($0))" } ?? "Wallpaper · Playing")
+                    : "Wallpaper · Off",
+                action: nil,
+                keyEquivalent: ""
+            )
+            wpHeader.isEnabled = false
+            menu.addItem(wpHeader)
+
+            let pauseItem = NSMenuItem(
+                title: config.wallpaper.paused ? "Resume Wallpaper" : "Pause Wallpaper",
+                action: #selector(toggleWallpaperPause),
+                keyEquivalent: "p"
+            )
+            pauseItem.target = self
+            menu.addItem(pauseItem)
+
+            let randomItem = NSMenuItem(title: "Random Wallpaper", action: #selector(randomWallpaper), keyEquivalent: "")
+            randomItem.target = self
+            menu.addItem(randomItem)
+
+            let muteItem = NSMenuItem(
+                title: config.wallpaper.muted ? "Unmute Audio" : "Mute Audio",
+                action: #selector(toggleWallpaperMute),
+                keyEquivalent: ""
+            )
+            muteItem.target = self
+            menu.addItem(muteItem)
+
+            let toggleLiveItem = NSMenuItem(
+                title: config.wallpaper.enabled ? "Turn Off Live Wallpaper" : "Turn On Live Wallpaper",
+                action: #selector(toggleWallpaperEnabled),
+                keyEquivalent: ""
+            )
+            toggleLiveItem.target = self
+            menu.addItem(toggleLiveItem)
+
+            let snowItem = NSMenuItem(title: "Let It Snow", action: #selector(toggleLetItSnow), keyEquivalent: "")
+            snowItem.target = self
+            snowItem.state = config.wallpaper.effect == .snow ? .on : .off
+            menu.addItem(snowItem)
+
+            let revealStillItem = NSMenuItem(title: "Reveal Lock Screen Still in Finder", action: #selector(revealLockScreenStill), keyEquivalent: "")
+            revealStillItem.target = self
+            menu.addItem(revealStillItem)
+        }
+
         menu.addItem(.separator())
 
         let customizeItem = NSMenuItem(title: "Customize Clock…", action: #selector(openInspector), keyEquivalent: ",")
@@ -225,11 +311,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         menu.addItem(.separator())
 
+        let usage = SelfProcessMonitor.shared.sample()
+        let usageItem = NSMenuItem(
+            title: String(format: "Using %.1f%% CPU · %.0f MB RAM", usage.cpuPercent, usage.memoryMB),
+            action: nil,
+            keyEquivalent: ""
+        )
+        usageItem.isEnabled = false
+        statsMenuItem = usageItem
+        menu.addItem(usageItem)
+
+        menu.addItem(.separator())
+
         let quitItem = NSMenuItem(title: "Quit Chronix", action: #selector(quitApp), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
 
+        statusMenu = menu
         statusItem?.menu = menu
+    }
+
+    // MARK: - NSMenuDelegate (Live CPU/RAM ONLY while menu is open)
+
+    func menuWillOpen(_ menu: NSMenu) {
+        updateStatsMenuTitle()
+        statsTimer?.invalidate()
+        let timer = Timer(timeInterval: 1.0, repeats: true) { [weak self] _ in
+            self?.updateStatsMenuTitle()
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        statsTimer = timer
+    }
+
+    func menuDidClose(_ menu: NSMenu) {
+        statsTimer?.invalidate()
+        statsTimer = nil
+    }
+
+    private func updateStatsMenuTitle() {
+        let usage = SelfProcessMonitor.shared.sample()
+        statsMenuItem?.title = String(format: "Using %.1f%% CPU · %.0f MB RAM", usage.cpuPercent, usage.memoryMB)
     }
 
     @objc private func openInspector() {
@@ -415,6 +536,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         engine.sync(widgets: config.widgets)
         inspectorController?.reload(config: config)
         rebuildMenu()
+    }
+
+    @objc private func toggleWallpaperPause() {
+        updateConfig { $0.wallpaper.paused.toggle() }
+    }
+
+    @objc private func toggleWallpaperMute() {
+        updateConfig { $0.wallpaper.muted.toggle() }
+    }
+
+    @objc private func toggleWallpaperEnabled() {
+        updateConfig { $0.wallpaper.enabled.toggle() }
+    }
+
+    @objc private func toggleLetItSnow() {
+        updateConfig {
+            $0.wallpaper.effect = ($0.wallpaper.effect == .snow) ? .none : .snow
+        }
+    }
+
+    @objc private func revealLockScreenStill() {
+        let wp = config.wallpaper
+        guard let active = wp.activeId.flatMap({ id in wp.items.first(where: { $0.id == id }) }) ?? wp.items.first,
+              let stillURL = WallpaperImporter.extractLockScreenStill(from: active) else {
+            return
+        }
+        NSWorkspace.shared.activateFileViewerSelecting([stillURL])
+        if let url = URL(string: "x-apple.systempreferences:com.apple.Wallpaper-Settings.extension") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    @objc private func randomWallpaper() {
+        updateConfig { cfg in
+            guard cfg.wallpaper.items.count > 1 else { return }
+            let others = cfg.wallpaper.items.filter { $0.id != cfg.wallpaper.activeId }
+            if let pick = others.randomElement() {
+                cfg.wallpaper.activeId = pick.id
+                cfg.wallpaper.enabled = true
+                cfg.wallpaper.paused = false
+            }
+        }
     }
 
     @objc private func quitApp() {
