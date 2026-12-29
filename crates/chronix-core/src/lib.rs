@@ -296,6 +296,11 @@ impl ChronixCore {
         self.persist()
     }
 
+    pub fn update_wallpaper(&mut self, wallpaper: chronix_config::WallpaperSettings) -> Result<(), CoreError> {
+        self.config.wallpaper = wallpaper;
+        self.persist()
+    }
+
     pub fn reload_from_store(&mut self) -> Result<(), CoreError> {
         if let Some(store) = &self.store {
             self.config = store.load_or_create()?;
