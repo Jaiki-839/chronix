@@ -28,10 +28,13 @@ let package = Package(
             path: "Sources/ChronixNative",
             linkerSettings: [
                 .linkedFramework("AppKit"),
+                .linkedFramework("AVFoundation"),
+                .linkedFramework("CoreMedia"),
                 .linkedFramework("CoreGraphics"),
                 .linkedFramework("ImageIO"),
                 .linkedFramework("IOKit"),
                 .linkedFramework("QuartzCore"),
+                .linkedFramework("UniformTypeIdentifiers"),
                 .linkedFramework("Foundation")
             ]
         ),
@@ -41,10 +44,13 @@ let package = Package(
             path: "Sources/ChronixDesktopApp",
             linkerSettings: [
                 .linkedFramework("AppKit"),
+                .linkedFramework("AVFoundation"),
+                .linkedFramework("CoreMedia"),
                 .linkedFramework("CoreGraphics"),
                 .linkedFramework("ImageIO"),
                 .linkedFramework("IOKit"),
                 .linkedFramework("QuartzCore"),
+                .linkedFramework("UniformTypeIdentifiers"),
                 .linkedFramework("Foundation")
             ]
         ),
