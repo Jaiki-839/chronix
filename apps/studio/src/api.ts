@@ -1,4 +1,22 @@
-import { ChronixConfig, SystemMetricsSnapshot, WallpaperPalette, WidgetAppearance, WidgetInstance, WidgetKind, WidgetTypeDescriptor } from "./types";
+import { ChronixConfig, SystemMetricsSnapshot, WallpaperPalette, WallpaperSettings, WidgetAppearance, WidgetInstance, WidgetKind, WidgetTypeDescriptor } from "./types";
+
+export const DEFAULT_WALLPAPER_SETTINGS: WallpaperSettings = {
+  enabled: false,
+  paused: false,
+  activeId: null,
+  items: [],
+  autoChange: "off",
+  muted: true,
+  playbackSpeed: 1.0,
+  fitMode: "fill",
+  pauseWhenCovered: true,
+  pauseOnLowBattery: true,
+  pauseInLowPowerMode: true,
+  syncLockScreenStill: true,
+  effect: "none",
+  effectIntensity: 0.55,
+  parallax3d: false,
+};
 
 export const DEFAULT_CONFIG: ChronixConfig = {
   schemaVersion: 1,
@@ -138,5 +156,41 @@ export const chronixApi = {
   async reloadConfig(): Promise<ChronixConfig | null> {
     if (!isTauriRuntime()) return null;
     return invokeTauri<ChronixConfig>("reload_config");
+  },
+  async pickWallpaperFiles(): Promise<string[]> {
+    if (!isTauriRuntime()) return [];
+    return invokeTauri<string[]>("pick_wallpaper_files");
+  },
+  async importWallpaper(sourcePath: string): Promise<ChronixConfig | null> {
+    if (!isTauriRuntime()) return null;
+    return invokeTauri<ChronixConfig>("import_wallpaper", { sourcePath });
+  },
+  async removeWallpaper(id: string): Promise<ChronixConfig | null> {
+    if (!isTauriRuntime()) return null;
+    return invokeTauri<ChronixConfig>("remove_wallpaper", { id });
+  },
+  async updateWallpaperSettings(wallpaper: WallpaperSettings): Promise<ChronixConfig | null> {
+    if (!isTauriRuntime()) return null;
+    return invokeTauri<ChronixConfig>("update_wallpaper_settings", { wallpaper });
+  },
+  async readThumbnailDataUrl(path: string): Promise<string | null> {
+    if (!isTauriRuntime()) return null;
+    return invokeTauri<string>("read_thumbnail_data_url", { path });
+  },
+  async syncLockScreenStill(filePath: string): Promise<boolean> {
+    if (!isTauriRuntime()) return false;
+    return invokeTauri<boolean>("sync_lock_screen_still", { filePath });
+  },
+  async getRuntimeStatus(): Promise<{ nativeAppRunning: boolean; screenSaverInstalled: boolean } | null> {
+    if (!isTauriRuntime()) return null;
+    return invokeTauri<{ nativeAppRunning: boolean; screenSaverInstalled: boolean }>("get_runtime_status");
+  },
+  async installLockScreenSaver(): Promise<string | null> {
+    if (!isTauriRuntime()) return null;
+    return invokeTauri<string>("install_lock_screen_saver");
+  },
+  async openLockScreenSettings(): Promise<void> {
+    if (!isTauriRuntime()) return;
+    await invokeTauri<void>("open_lock_screen_settings");
   },
 };
