@@ -51,13 +51,13 @@ export function Switch({
   checked,
   onChange,
 }: {
-  label: string;
+  label?: string;
   checked: boolean;
   onChange: (value: boolean) => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3">
-      <span className="text-[12px] text-zinc-200">{label}</span>
+    <div className={`flex items-center ${label ? "justify-between gap-3" : "justify-end"}`}>
+      {label && <span className="text-[12px] text-zinc-200">{label}</span>}
       <button
         type="button"
         role="switch"
