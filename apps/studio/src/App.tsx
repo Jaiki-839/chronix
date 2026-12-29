@@ -1,14 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Check,
   Code2,
   Compass,
   Eye,
   EyeOff,
+  Image as ImageIcon,
   Layers,
   MousePointerClick,
   Palette,
+  Pause,
   Pencil,
+  Play,
   Plus,
   RefreshCw,
   Settings,
@@ -17,21 +20,23 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { chronixApi, DEFAULT_CONFIG, isTauriRuntime } from "./api";
+import { chronixApi, DEFAULT_CONFIG, DEFAULT_WALLPAPER_SETTINGS, isTauriRuntime } from "./api";
 import { ClockPreview } from "./components/ClockPreview";
 import { InspectorPanel } from "./components/InspectorPanel";
+import { WallpapersView } from "./components/WallpapersView";
 import { FAMOUS_SKINS, SkinPreset } from "./skins";
 import { BUILT_IN_THEMES } from "./themes";
 import {
   ChronixConfig,
   SystemMetricsSnapshot,
   WallpaperPalette,
+  WallpaperSettings,
   WidgetInstance,
   WidgetKind,
   WidgetTypeDescriptor,
 } from "./types";
 
-type NavSection = "overview" | "widgets" | "skins" | "customize" | "settings";
+type NavSection = "overview" | "widgets" | "wallpapers" | "skins" | "customize" | "settings";
 
 function formatNetRate(bytesPerSec: number): string {
   if (bytesPerSec >= 1_048_576) return `${(bytesPerSec / 1_048_576).toFixed(1)} MB/s`;
@@ -49,19 +54,32 @@ export function App() {
   const [metrics, setMetrics] = useState<SystemMetricsSnapshot | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState("");
+  const [runtime, setRuntime] = useState<{ nativeAppRunning: boolean; screenSaverInstalled: boolean }>({
+    nativeAppRunning: false,
+    screenSaverInstalled: false,
+  });
+  const [lastSyncTime, setLastSyncTime] = useState<string>("—");
+  const lastLocalEditRef = useRef<number>(0);
+  const lastConfigJsonRef = useRef<string>("");
+  const renamingRef = useRef<boolean>(false);
+  renamingRef.current = renamingId !== null;
   const tauriLive = isTauriRuntime();
 
   useEffect(() => {
     void (async () => {
       try {
-        const [loaded, path, list] = await Promise.all([
+        const [loaded, path, list, rt] = await Promise.all([
           chronixApi.getConfig(),
           chronixApi.getConfigPath(),
           chronixApi.getCatalog(),
+          chronixApi.getRuntimeStatus(),
         ]);
+        lastConfigJsonRef.current = JSON.stringify(loaded);
         setConfig(loaded);
         setConfigPath(path);
         setCatalog(list);
+        if (rt) setRuntime(rt);
+        setLastSyncTime(new Date().toLocaleTimeString([], { hour12: false }));
         if (loaded.widgets.length > 0) setSelectedId(loaded.widgets[0].id);
       } catch (err) {
         setStatusNote(`Load error: ${String(err)}`);
@@ -84,7 +102,30 @@ export function App() {
           if (snap) setMetrics(snap);
         })
         .catch(() => {});
-    }, 2500);
+
+      void chronixApi
+        .getRuntimeStatus()
+        .then((rt) => {
+          if (rt) setRuntime(rt);
+        })
+        .catch(() => {});
+
+      // Smart real-time config sync (skip while user is actively typing/editing)
+      if (!renamingRef.current && Date.now() - lastLocalEditRef.current > 900) {
+        void chronixApi
+          .reloadConfig()
+          .then((fresh) => {
+            if (!fresh) return;
+            const nextJson = JSON.stringify(fresh);
+            if (nextJson !== lastConfigJsonRef.current) {
+              lastConfigJsonRef.current = nextJson;
+              setConfig(fresh);
+            }
+            setLastSyncTime(new Date().toLocaleTimeString([], { hour12: false }));
+          })
+          .catch(() => {});
+      }
+    }, 1800);
     return () => clearInterval(interval);
   }, []);
 
@@ -97,12 +138,17 @@ export function App() {
   };
 
   const commitWidget = async (updated: WidgetInstance) => {
-    setConfig((prev) => ({
-      ...prev,
-      widgets: prev.widgets.map((w) => (w.id === updated.id ? updated : w)),
-    }));
+    lastLocalEditRef.current = Date.now();
+    setConfig((prev) => {
+      const next = { ...prev, widgets: prev.widgets.map((w) => (w.id === updated.id ? updated : w)) };
+      lastConfigJsonRef.current = JSON.stringify(next);
+      return next;
+    });
     const persisted = await chronixApi.upsertWidget(updated);
-    if (persisted) setConfig(persisted);
+    if (persisted) {
+      lastConfigJsonRef.current = JSON.stringify(persisted);
+      setConfig(persisted);
+    }
   };
 
   const commitRename = async (widget: WidgetInstance, nextName: string) => {
@@ -250,9 +296,60 @@ export function App() {
     }
   };
 
+  const updateWallpaper = async (next: WallpaperSettings) => {
+    setConfig((prev) => ({ ...prev, wallpaper: next }));
+    const persisted = await chronixApi.updateWallpaperSettings(next);
+    if (persisted) setConfig(persisted);
+  };
+
+  const handleImportWallpaper = async () => {
+    if (!isTauriRuntime()) {
+      notify("Launch via Tauri to upload 4K wallpapers");
+      return;
+    }
+    try {
+      const files = await chronixApi.pickWallpaperFiles();
+      if (files.length === 0) return;
+      notify(`Importing ${files.length} wallpaper${files.length > 1 ? "s" : ""}…`);
+      let latest: ChronixConfig | null = null;
+      for (const path of files) {
+        latest = await chronixApi.importWallpaper(path);
+      }
+      if (latest) {
+        setConfig(latest);
+        notify(`Imported ${files.length} wallpaper${files.length > 1 ? "s" : ""}`);
+      }
+    } catch (err) {
+      notify(`Import failed: ${String(err)}`);
+    }
+  };
+
+  const handleRemoveWallpaper = async (id: string) => {
+    lastLocalEditRef.current = Date.now();
+    const persisted = await chronixApi.removeWallpaper(id);
+    if (persisted) {
+      lastConfigJsonRef.current = JSON.stringify(persisted);
+      setConfig(persisted);
+      notify("Wallpaper removed");
+    }
+  };
+
+  const handleInstallSaver = async () => {
+    try {
+      const path = await chronixApi.installLockScreenSaver();
+      if (path) {
+        setRuntime((prev) => ({ ...prev, screenSaverInstalled: true }));
+        notify("Installed Chronix Live Screen Saver — select it in System Settings");
+      }
+    } catch (err) {
+      notify(`Screen Saver install failed: ${String(err)}`);
+    }
+  };
+
   const navItems: { id: NavSection; label: string; icon: typeof Compass }[] = [
     { id: "overview", label: "Overview", icon: Compass },
     { id: "widgets", label: "Widgets", icon: Layers },
+    { id: "wallpapers", label: "Wallpapers", icon: ImageIcon },
     { id: "skins", label: "Skins", icon: Palette },
     { id: "customize", label: "Customize", icon: SlidersHorizontal },
     { id: "settings", label: "Settings", icon: Settings },
@@ -289,15 +386,31 @@ export function App() {
           })}
         </nav>
 
-        <div className="hairline-t space-y-1 px-4 py-3 text-[11px]">
+        <div className="hairline-t space-y-1.5 px-4 py-3 text-[11px]">
           <div className="flex items-center justify-between text-zinc-400">
-            <span>Desktop</span>
+            <span>Engine</span>
             <span className="inline-flex items-center gap-1.5">
-              <span className={`h-1.5 w-1.5 rounded-full ${tauriLive ? "bg-emerald-400" : "bg-amber-400"}`} />
-              <span className="text-zinc-300">{tauriLive ? "Connected" : "Preview"}</span>
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  tauriLive && runtime.nativeAppRunning
+                    ? "bg-emerald-400"
+                    : tauriLive
+                      ? "bg-amber-400"
+                      : "bg-zinc-500"
+                }`}
+              />
+              <span className="text-zinc-300">
+                {tauriLive && runtime.nativeAppRunning ? "Live" : tauriLive ? "Stopped" : "Preview"}
+              </span>
             </span>
           </div>
-          <div className="text-[10px] text-zinc-600">Built by Jaiki-839</div>
+          {metrics && (
+            <div className="flex items-center justify-between font-mono text-[10px] text-zinc-500 tabular-nums">
+              <span>CPU {metrics.cpuPercent.toFixed(0)}%</span>
+              <span>RAM {metrics.ramPercent.toFixed(0)}%</span>
+            </div>
+          )}
+          <div className="text-[10px] text-zinc-600">Synced {lastSyncTime} · Jaiki-839</div>
         </div>
       </aside>
 
@@ -405,24 +518,64 @@ export function App() {
 
                 {metrics && (
                   <div className="panel-card px-4 py-3.5">
-                    <div className="mb-2.5 flex items-center justify-between">
-                      <span className="text-[11px] font-medium text-zinc-400">System</span>
+                    <div className="mb-3 flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                        Live System Telemetry
+                      </span>
                       <button
                         onClick={() => void refreshMetrics()}
                         className="inline-flex items-center gap-1 text-[11px] text-zinc-500 transition hover:text-zinc-200"
                       >
-                        <RefreshCw className="h-3 w-3" /> Refresh
+                        <RefreshCw className="h-3 w-3" /> {lastSyncTime}
                       </button>
                     </div>
-                    <div className="grid grid-cols-5 divide-x divide-white/[0.06] text-left">
-                      <Stat label={`CPU · ${metrics.cpuCores}c`} value={`${metrics.cpuPercent.toFixed(1)}%`} />
-                      <Stat label="Memory" value={`${metrics.ramPercent.toFixed(0)}%`} />
-                      <Stat label="APFS Free" value={`${(metrics.storageFreeBytes / 1_073_741_824).toFixed(0)} GB`} />
-                      <Stat label="Battery" value={metrics.batteryPresent && metrics.batteryPercent !== null ? `${metrics.batteryPercent}%` : "AC"} />
-                      <Stat label="Network" value={formatNetRate(metrics.networkRxBytesPerSec)} />
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                      <Stat label={`CPU · ${metrics.cpuCores}c`} value={`${metrics.cpuPercent.toFixed(1)}%`} percent={metrics.cpuPercent} />
+                      <Stat label="Memory" value={`${metrics.ramPercent.toFixed(0)}%`} percent={metrics.ramPercent} />
+                      <Stat label="APFS Free" value={`${(metrics.storageFreeBytes / 1_073_741_824).toFixed(0)} GB`} percent={metrics.storageUsedPercent} />
+                      <Stat label="Battery" value={metrics.batteryPresent && metrics.batteryPercent !== null ? `${metrics.batteryPercent}%` : "AC"} percent={metrics.batteryPresent && metrics.batteryPercent !== null ? metrics.batteryPercent : 100} />
+                      <Stat label="Network" value={formatNetRate(metrics.networkRxBytesPerSec)} percent={Math.min(100, (metrics.networkRxBytesPerSec / (10 * 1_048_576)) * 100)} />
                     </div>
                   </div>
                 )}
+
+                {(() => {
+                  const wp = config.wallpaper ?? DEFAULT_WALLPAPER_SETTINGS;
+                  const activeWp = wp.items.find((i) => i.id === wp.activeId) ?? wp.items[0];
+                  return (
+                    <div className="panel-card flex flex-wrap items-center justify-between gap-4 px-4 py-3.5">
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-medium text-zinc-400">Live Wallpaper</div>
+                        <div className="mt-0.5 truncate text-[13px] font-medium text-white">
+                          {activeWp ? activeWp.title : "No wallpaper added yet"}
+                        </div>
+                        <div className="text-[11px] text-zinc-500">
+                          {activeWp
+                            ? `${activeWp.width}×${activeWp.height} · ${wp.enabled ? (wp.paused ? "Paused" : "Playing") : "Off"}${wp.effect !== "none" ? ` · ${wp.effect}` : ""}`
+                            : "Upload 4K MP4 / MOV in Wallpapers"}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {activeWp && (
+                          <button
+                            onClick={() => void updateWallpaper({ ...wp, enabled: true, paused: wp.enabled ? !wp.paused : false })}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.08] px-3 py-1.5 text-[11px] font-medium text-white transition hover:bg-white/[0.14]"
+                          >
+                            {wp.enabled && !wp.paused ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                            {wp.enabled && !wp.paused ? "Pause" : "Play"}
+                          </button>
+                        )}
+                        <button
+                          onClick={() => setNav("wallpapers")}
+                          className="rounded-lg border border-white/[0.1] px-3 py-1.5 text-[11px] text-zinc-200 transition hover:bg-white/[0.08]"
+                        >
+                          Open Wallpapers
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 <section className="space-y-2">
                   <div className="flex items-center justify-between">
@@ -593,6 +746,19 @@ export function App() {
                   </div>
                 </section>
               </div>
+            )}
+
+            {nav === "wallpapers" && (
+              <WallpapersView
+                wallpaper={config.wallpaper ?? DEFAULT_WALLPAPER_SETTINGS}
+                saverInstalled={runtime.screenSaverInstalled}
+                onUpdate={(wp) => void updateWallpaper(wp)}
+                onImport={() => void handleImportWallpaper()}
+                onRemove={(id) => void handleRemoveWallpaper(id)}
+                onInstallSaver={() => void handleInstallSaver()}
+                onMatchWidgetColors={() => void matchWallpaper()}
+                onNotify={notify}
+              />
             )}
 
             {nav === "skins" && (
@@ -767,11 +933,19 @@ export function App() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, percent }: { label: string; value: string; percent?: number }) {
   return (
-    <div className="px-3 first:pl-0 last:pr-0">
+    <div className="rounded-lg bg-white/[0.025] px-3 py-2">
       <div className="text-[10px] text-zinc-500">{label}</div>
       <div className="mt-0.5 text-[15px] font-semibold tabular-nums text-zinc-100">{value}</div>
+      {percent !== undefined && (
+        <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-white/[0.08]">
+          <div
+            className="h-full rounded-full bg-sky-400 transition-all duration-500"
+            style={{ width: `${Math.max(3, Math.min(100, percent))}%` }}
+          />
+        </div>
+      )}
     </div>
   );
 }
