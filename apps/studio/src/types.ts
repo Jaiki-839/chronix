@@ -161,12 +161,56 @@ export interface WidgetInstance {
   data?: WidgetDataConfig;
 }
 
+export type WallpaperMediaType = "video" | "image";
+export type WallpaperFitMode = "fill" | "fit" | "stretch";
+export type WallpaperAutoChange = "off" | "shuffle" | "day_night";
+export type WallpaperEffect =
+  | "none"
+  | "snow"
+  | "rain"
+  | "sakura"
+  | "fireflies"
+  | "stars"
+  | "aurora";
+
+export interface WallpaperItem {
+  id: string;
+  title: string;
+  filePath: string;
+  thumbnailPath?: string | null;
+  mediaType: WallpaperMediaType;
+  width: number;
+  height: number;
+  fileSizeBytes: number;
+  durationSeconds: number;
+  addedAtEpoch?: number;
+}
+
+export interface WallpaperSettings {
+  enabled: boolean;
+  paused: boolean;
+  activeId?: string | null;
+  items: WallpaperItem[];
+  autoChange: WallpaperAutoChange;
+  muted: boolean;
+  playbackSpeed: number;
+  fitMode: WallpaperFitMode;
+  pauseWhenCovered: boolean;
+  pauseOnLowBattery: boolean;
+  pauseInLowPowerMode: boolean;
+  syncLockScreenStill: boolean;
+  effect: WallpaperEffect;
+  effectIntensity: number;
+  parallax3d: boolean;
+}
+
 export interface ChronixConfig {
   schemaVersion: number;
   activeThemeId: string;
   launchAtLogin: boolean;
   showMenuBarIcon: boolean;
   widgets: WidgetInstance[];
+  wallpaper?: WallpaperSettings;
 }
 
 export interface ThemeDefinition {
