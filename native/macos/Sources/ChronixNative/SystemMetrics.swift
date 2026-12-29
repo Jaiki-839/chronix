@@ -249,3 +249,55 @@ public final class SystemMetricsCollector {
         return String(format: "%.0f B/s", max(0, bytesPerSec))
     }
 }
+
+/// Measures Chronix's own real CPU% and physical memory footprint using Mach
+/// `task_vm_info` (matching Activity Monitor) and `getrusage(RUSAGE_SELF)`.
+public final class SelfProcessMonitor {
+    public static let shared = SelfProcessMonitor()
+
+    private var lastCpuSec: Double?
+    private var lastWallSec: Double?
+    private let lock = NSLock()
+
+    public init() {}
+
+    public func sample() -> (cpuPercent: Double, memoryMB: Double) {
+        lock.lock()
+        defer { lock.unlock() }
+
+        let memBytes = currentMemoryFootprintBytes()
+        let memMB = Double(memBytes) / 1_048_576.0
+
+        var ru = rusage()
+        getrusage(RUSAGE_SELF, &ru)
+        let userSec = Double(ru.ru_utime.tv_sec) + Double(ru.ru_utime.tv_usec) / 1_000_000.0
+        let sysSec = Double(ru.ru_stime.tv_sec) + Double(ru.ru_stime.tv_usec) / 1_000_000.0
+        let cpuSec = userSec + sysSec
+        let now = ProcessInfo.processInfo.systemUptime
+
+        var cpuPct = 0.0
+        if let prevCpu = lastCpuSec, let prevWall = lastWallSec {
+            let dt = now - prevWall
+            if dt > 0.05 {
+                cpuPct = max(0.0, ((cpuSec - prevCpu) / dt) * 100.0)
+            }
+        }
+        lastCpuSec = cpuSec
+        lastWallSec = now
+        return ((cpuPct * 10).rounded() / 10, (memMB * 10).rounded() / 10)
+    }
+
+    private func currentMemoryFootprintBytes() -> UInt64 {
+        var vmInfo = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let kr = withUnsafeMutablePointer(to: &vmInfo) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+            }
+        }
+        if kr == KERN_SUCCESS {
+            return vmInfo.phys_footprint
+        }
+        return 0
+    }
+}
