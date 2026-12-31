@@ -8,15 +8,14 @@ Follow these steps to install **Chronix** (`v0.1.0`) on macOS 14+ (Apple Silicon
 
 ## 1. Install the Apps
 
-Chronix ships as two lightweight Apple Silicon apps (total `< 4 MB` compressed):
+Download the **single installer** from GitHub Releases:
 
-| Installer | Size | Purpose |
-| --- | --- | --- |
-| `Chronix-0.1.0-arm64.dmg` | `~816 KB` | Standalone desktop widgets, 4K live wallpaper engine, and menu bar controls |
-| `Chronix-Studio-0.1.0-arm64.dmg` | `~3.1 MB` | Customization UI (skins, fonts, glass, 3D, animations, wallpapers, telemetry) |
+| Installer | Contents |
+| --- | --- |
+| `Chronix-0.1.0-arm64.dmg` | Both **`Chronix.app`** (native desktop widgets, live wallpaper engine, menu bar) and **`Chronix Studio.app`** (customization UI) |
 
-1. Open **`Chronix-0.1.0-arm64.dmg`** and drag **`Chronix.app`** into **Applications**.
-2. Open **`Chronix-Studio-0.1.0-arm64.dmg`** and drag **`Chronix Studio.app`** into **Applications**.
+1. Open **`Chronix-0.1.0-arm64.dmg`**.
+2. Drag **both `Chronix.app` and `Chronix Studio.app`** into **Applications**.
 
 > **First Launch (Important — Fix "is damaged and can't be opened")**  
 > Because v0.1.0 is open-source and **not Apple-notarized**, Chrome/Safari add a quarantine flag to downloaded DMGs. On macOS 14/15/26+, Gatekeeper may say **`"Chronix Studio" is damaged and can't be opened`**.  

@@ -25,13 +25,14 @@
   - Sandbox-safe **`ChronixLive.saver`** (`MH_BUNDLE`) Screen Saver with embedded active video + synced 4K Lock Screen still frame.
 - **Menu Bar Quick Controls**: Pause/Resume wallpaper, Random wallpaper, Mute/Unmute, Let It Snow, Reveal Lock Screen Still, Add Widget submenu, Match Wallpaper Colors, and **real-time self CPU & RAM readout** (sampled strictly while the menu is open).
 
-## Quick Install
+## Quick Install (Single DMG)
 
-1. Drag **`Chronix.app`** and **`Chronix Studio.app`** into **`/Applications`**.
-2. Because v0.1.0 is open-source and **not Apple-notarized**, if macOS says **`"Chronix Studio" is damaged and can't be opened`**, run once in Terminal:
+1. Download **`Chronix-0.1.0-arm64.dmg`** (includes both **`Chronix.app`** and **`Chronix Studio.app`**).
+2. Drag both apps into **`/Applications`**.
+3. Because v0.1.0 is open-source and **not Apple-notarized**, if macOS says **`"Chronix Studio" is damaged and can't be opened`**, run once in Terminal:
    ```bash
    xattr -cr "/Applications/Chronix.app" "/Applications/Chronix Studio.app"
    ```
-3. Open **`Chronix.app`** and **`Chronix Studio.app`** from Applications.
+4. Open **`Chronix.app`** and **`Chronix Studio.app`** from Applications.
 
 See [Quick Setup Guide](quick-setup-guide.md) for Lock Screen setup, menu bar troubleshooting, and building from source.
