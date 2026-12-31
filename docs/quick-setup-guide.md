@@ -18,11 +18,13 @@ Chronix ships as two lightweight Apple Silicon apps (total `< 4 MB` compressed):
 1. Open **`Chronix-0.1.0-arm64.dmg`** and drag **`Chronix.app`** into **Applications**.
 2. Open **`Chronix-Studio-0.1.0-arm64.dmg`** and drag **`Chronix Studio.app`** into **Applications**.
 
-> **First Launch (Ad-hoc Signed Build)**  
-> Because v0.1.0 is open-source and ad-hoc signed, if macOS Gatekeeper warns that the developer cannot be verified, right-click the app in **Applications → Open**, or run:
+> **First Launch (Important — Fix "is damaged and can't be opened")**  
+> Because v0.1.0 is open-source and **not Apple-notarized**, Chrome/Safari add a quarantine flag to downloaded DMGs. On macOS 14/15/26+, Gatekeeper may say **`"Chronix Studio" is damaged and can't be opened`**.  
+> Drag both apps into **`/Applications`** first, then run this one-liner in Terminal:
 > ```bash
 > xattr -cr "/Applications/Chronix.app" "/Applications/Chronix Studio.app"
 > ```
+> Then open them normally from Applications. (This only needs to be done once per install.)
 
 ---
 

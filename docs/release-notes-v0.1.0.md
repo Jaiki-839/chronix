@@ -27,4 +27,11 @@
 
 ## Quick Install
 
-See [Quick Setup Guide](quick-setup-guide.md) for installation, Gatekeeper first-launch note, Lock Screen setup, and building from source.
+1. Drag **`Chronix.app`** and **`Chronix Studio.app`** into **`/Applications`**.
+2. Because v0.1.0 is open-source and **not Apple-notarized**, if macOS says **`"Chronix Studio" is damaged and can't be opened`**, run once in Terminal:
+   ```bash
+   xattr -cr "/Applications/Chronix.app" "/Applications/Chronix Studio.app"
+   ```
+3. Open **`Chronix.app`** and **`Chronix Studio.app`** from Applications.
+
+See [Quick Setup Guide](quick-setup-guide.md) for Lock Screen setup, menu bar troubleshooting, and building from source.

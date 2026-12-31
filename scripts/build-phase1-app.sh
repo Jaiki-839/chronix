@@ -78,8 +78,11 @@ cat > "$APP_BUNDLE/Contents/Info.plist" << 'EOF'
 </plist>
 EOF
 
-# Ad-hoc sign so Gatekeeper allows local Apple Silicon execution
-codesign --force --deep --sign - "$APP_BUNDLE" >/dev/null 2>&1 || true
+# Sign cleanly so Gatekeeper / Apple Silicon signature verification passes.
+# Set APPLE_SIGNING_IDENTITY="Developer ID Application: ..." for notarized releases.
+SIGN_IDENTITY="${APPLE_SIGNING_IDENTITY:--}"
+codesign --force --deep --sign "$SIGN_IDENTITY" "$APP_BUNDLE"
+codesign --verify --deep --strict --verbose=2 "$APP_BUNDLE"
 
 echo "[Chronix] Built successfully: $APP_BUNDLE"
 ls -lh "$APP_BUNDLE/Contents/MacOS/Chronix"
